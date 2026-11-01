@@ -1,6 +1,6 @@
 import { pool } from '../db/pool.js'
 
-export async function findActiveJourneyForClient(clienteId) {
+export async function findActiveJourneyForClient(clienteId, viajeId = null) {
   const { rows } = await pool.query(`
     SELECT
       v.id_viaje,
@@ -45,9 +45,10 @@ export async function findActiveJourneyForClient(clienteId) {
     INNER JOIN transportista AS t ON t.id_transportista = ca.transportista_id
     LEFT JOIN cruce_maritimo AS cm ON cm.id_cruce = r.cruce_maritimo_id
     WHERE cli.id_cliente = $1 AND v.estado = 'En Progreso'
+      AND ($2::INTEGER IS NULL OR v.id_viaje = $2)
     ORDER BY v.fecha_inicio DESC, v.id_viaje DESC
     LIMIT 1
-  `, [clienteId])
+    `, [clienteId, viajeId])
 
   return rows[0] ?? null
 }
@@ -149,8 +150,8 @@ async function selectJourneyReview(client, clienteId, viajeId = null) {
   return rows[0] ?? null
 }
 
-export function findLatestJourneyReview(clienteId) {
-  return selectJourneyReview(pool, clienteId)
+export function findLatestJourneyReview(clienteId, viajeId = null) {
+  return selectJourneyReview(pool, clienteId, viajeId)
 }
 
 export async function confirmJourneyReceipt(viajeId, clienteId) {
@@ -279,4 +280,54 @@ export async function createJourneyRating(viajeId, clienteId, { puntaje, comenta
   } finally {
     client.release()
   }
+}
+
+export async function findClientJourneys(clienteId) {
+  const { rows } = await pool.query(`
+    SELECT
+      v.id_viaje,
+      v.estado AS estado_viaje,
+      v.fecha_inicio,
+      v.fecha_fin,
+      v.tarifa_final,
+      c.descripcion AS carga,
+      r.origen,
+      r.destino,
+      ch.nombre_completo AS chofer,
+      t.razon_social AS transportista,
+      pay.estado AS estado_pago,
+      EXISTS (
+        SELECT 1
+        FROM calificacion AS cal
+        WHERE cal.viaje_id = v.id_viaje AND cal.emisor = 'Cliente'
+      ) AS calificado
+    FROM viaje AS v
+    INNER JOIN match AS m ON m.id_match = v.match_id
+    INNER JOIN postulacion AS p ON p.id_postulacion = m.postulacion_id
+    INNER JOIN publicacion_carga AS pc ON pc.id_publicacion = p.publicacion_id
+    INNER JOIN carga AS c ON c.id_carga = pc.carga_id
+    INNER JOIN ruta AS r ON r.id_ruta = pc.ruta_id
+    INNER JOIN chofer AS ch ON ch.id_chofer = m.chofer_id
+    INNER JOIN camion AS ca ON ca.id_camion = m.camion_id
+    INNER JOIN transportista AS t ON t.id_transportista = ca.transportista_id
+    LEFT JOIN pago AS pay ON pay.viaje_id = v.id_viaje
+    WHERE c.cliente_id = $1
+      AND v.estado IN ('En Progreso', 'Completado')
+    ORDER BY v.fecha_inicio DESC, v.id_viaje DESC
+  `, [clienteId])
+
+  return rows.map((row) => ({
+    id: row.id_viaje,
+    estado: row.estado_viaje,
+    fechaInicio: row.fecha_inicio,
+    fechaFin: row.fecha_fin,
+    tarifaFinal: Number(row.tarifa_final),
+    carga: row.carga,
+    origen: row.origen,
+    destino: row.destino,
+    chofer: row.chofer,
+    transportista: row.transportista,
+    estadoPago: row.estado_pago ?? 'Pendiente',
+    calificado: row.calificado,
+  }))
 }

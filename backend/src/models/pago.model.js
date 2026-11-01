@@ -56,8 +56,8 @@ async function findPaymentContext(client, clienteId, viajeId = null) {
   return rows[0] ?? null
 }
 
-export function findCurrentPaymentContext(clienteId) {
-  return findPaymentContext(pool, clienteId)
+export function findCurrentPaymentContext(clienteId, viajeId = null) {
+  return findPaymentContext(pool, clienteId, viajeId)
 }
 
 export async function createSimulatedPayment(viajeId, clienteId, {
