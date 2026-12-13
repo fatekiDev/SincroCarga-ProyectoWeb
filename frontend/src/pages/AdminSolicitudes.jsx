@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import AdminLayout from '../components/AdminLayout';
 import { getSolicitudes, getSolicitudDetalle, aprobarSolicitud, rechazarSolicitud } from '../admin/adminApi';
 
+const LICENSE_DATE_FORMAT = new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium', timeZone: 'UTC' });
+
 function AdminSolicitudes({ onLogout, session }) {
   const [solicitudes, setSolicitudes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -141,7 +143,7 @@ function AdminSolicitudes({ onLogout, session }) {
                   <div><dt>Empresa</dt><dd>{detalle.empresa} · {detalle.empresaRut}</dd></div>
                   <div><dt>Conductor</dt><dd>{detalle.nombre} · RUT {detalle.rut}</dd></div>
                   <div><dt>Contacto</dt><dd>{detalle.telefono}</dd></div>
-                  <div><dt>Licencia</dt><dd>{detalle.licencia || 'No registrada'} · vence {detalle.vencimientoLicencia || 'sin fecha'}</dd></div>
+                  <div><dt>Licencia</dt><dd>{detalle.licencia || 'No registrada'} · vence {detalle.vencimientoLicencia ? LICENSE_DATE_FORMAT.format(new Date(detalle.vencimientoLicencia)) : 'sin fecha'}</dd></div>
                   <div><dt>Vehículo</dt><dd>{detalle.vehiculo || 'No registrado'} · {detalle.patente || 'sin patente'} · {detalle.anio || 'sin año'}</dd></div>
                   <div><dt>Capacidad</dt><dd>{detalle.capacidadKg ?? '—'} kg · {detalle.capacidadM3 ?? '—'} m³</dd></div>
                 </dl>

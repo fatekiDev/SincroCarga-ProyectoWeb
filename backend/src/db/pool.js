@@ -1,6 +1,9 @@
 import pg from 'pg'
 
-const { Pool } = pg
+const { Pool, types } = pg
+
+// DATE no tiene hora: se entrega 'AAAA-MM-DD' para que no cambie de día según la zona horaria.
+types.setTypeParser(types.builtins.DATE, (value) => value)
 
 const databaseUrl = process.env.DATABASE_URL?.trim()
 let poolConfig

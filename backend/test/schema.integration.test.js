@@ -88,3 +88,42 @@ test('el listado público omite las cargas con plazo vencido', { skip }, async (
   const listed = new Set((await findAvailablePublications()).map(({ id }) => id))
   assert.ok(rows.every((row) => !listed.has(row.id_publicacion)))
 })
+
+test('las columnas DATE se entregan como día, sin zona horaria', { skip }, async () => {
+  const { rows } = await pool.query("SELECT DATE '2026-12-18' AS dia")
+  assert.equal(rows[0].dia, '2026-12-18')
+})
+
+test('un dueño-conductor se registra con el mismo RUT, y ese RUT no se puede reutilizar', { skip }, async (t) => {
+  const { registerAccount } = await import('../src/models/auth.model.js')
+  const account = (email, patente) => ({
+    email,
+    passwordHash: 'hash-de-prueba',
+    role: 'camionero',
+    profile: {
+      empresa: { rut: '99.999.999-9', razonSocial: 'Dueño de prueba' },
+      conductor: {
+        rut: '99.999.999-9',
+        nombre: 'Dueño de prueba',
+        telefono: '+56912345678',
+        licencia: 'PRUEBA-1',
+        licenciaVencimiento: '2099-01-01',
+      },
+      camion: {
+        tipo: 'Camión simple', patente, marca: 'Marca', modelo: 'Modelo',
+        anio: 2020, capacidadKg: 1000, capacidadM3: 10,
+      },
+    },
+  })
+  t.after(async () => {
+    await pool.query("DELETE FROM transportista WHERE rut_empresa = '99.999.999-9'")
+    await pool.query("DELETE FROM rut_registrado WHERE rut_normalizado = '999999999'")
+  })
+
+  const { user } = await registerAccount(account('dueno@prueba.invalid', 'ZZZZ-98'))
+  assert.equal(user.rol, 'camionero')
+  await assert.rejects(
+    registerAccount(account('otro@prueba.invalid', 'ZZZZ-99')),
+    (error) => error.constraint === 'uq_rut_registrado',
+  )
+})
