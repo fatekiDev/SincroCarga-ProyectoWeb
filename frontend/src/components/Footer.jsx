@@ -38,7 +38,6 @@ export default function Footer({ tagline = 'Carga y transporte en Chiloé', sess
           {links.map(({ label, to }) => (
             <Link key={label} to={to} className="footer__link">{label}</Link>
           ))}
-          <a href="mailto:contacto@sincrocarga.cl" className="footer__link">Soporte</a>
         </nav>
       </div>
     </footer>
