@@ -22,11 +22,11 @@ const CURRENCY_FORMAT = new Intl.NumberFormat('es-CL', {
 
 const NUMBER_FORMAT = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 1 })
 
-function formatDate(value) {
+function formatDate(value, timeZone) {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
     ? 'Fecha no disponible'
-    : new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' }).format(date)
+    : new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium', timeZone }).format(date)
 }
 
 function applicationStatus(status) {
@@ -231,7 +231,7 @@ export default function DriverMatchingPage({ session, onLogout }) {
                       {load.ruta.cruceMaritimo
                         ? `Incluye cruce ${load.ruta.cruceMaritimo}${load.ruta.duracionEstimadaMin ? ` · ${load.ruta.duracionEstimadaMin} min estimados` : ''}`
                         : 'Sin cruce marítimo registrado'}
-                      {' · '}Postula hasta {formatDate(load.fechaLimitePostulacion)}
+                      {' · '}Postula hasta {formatDate(load.fechaLimitePostulacion, 'UTC')}
                     </p>
                     {(load.requiereRefrigeracion || load.esPeligrosa) && (
                       <p className="driver-matching__requirements">

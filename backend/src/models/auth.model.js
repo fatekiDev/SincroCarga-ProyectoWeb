@@ -46,11 +46,13 @@ export function registerAccount({ email, passwordHash, role, profile }) {
     const ruts = role === 'cliente'
       ? [profile.rut]
       : [profile.empresa.rut, profile.conductor.rut]
-    for (const rut of ruts) {
+    // Un dueño-conductor usa el mismo RUT como empresa y como conductor: se registra una sola vez.
+    const normalizedRuts = new Set(ruts.map((rut) => rut.replace(/[.-]/g, '').toUpperCase()))
+    for (const rut of normalizedRuts) {
       await client.query(`
         INSERT INTO rut_registrado (rut_normalizado)
         VALUES ($1)
-      `, [rut.replace(/[.-]/g, '').toUpperCase()])
+      `, [rut])
     }
 
     if (role === 'cliente') {
