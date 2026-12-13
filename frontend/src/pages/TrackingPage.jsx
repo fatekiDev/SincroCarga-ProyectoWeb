@@ -32,6 +32,7 @@ const EVENT_LABELS = {
   'Entrega completada': 'Entrega completada',
   Retraso: 'Retraso registrado',
   Incidencia: 'Problema reportado',
+  'Incidencia resuelta': 'Problema resuelto',
   Cancelacion: 'Cancelación',
 }
 

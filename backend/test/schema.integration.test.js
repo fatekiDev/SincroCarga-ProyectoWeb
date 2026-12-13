@@ -127,3 +127,24 @@ test('un dueño-conductor se registra con el mismo RUT, y ese RUT no se puede re
     (error) => error.constraint === 'uq_rut_registrado',
   )
 })
+
+test('resolver una incidencia desbloquea el viaje, y una nueva lo vuelve a bloquear', { skip }, async (t) => {
+  const { resolveJourneyIncidents } = await import('../src/models/seguimiento.model.js')
+  const { getActiveAdminJourneys } = await import('../src/models/admin.model.js')
+  const { rows: [{ id_viaje }] } = await pool.query("SELECT id_viaje FROM viaje WHERE estado = 'En Progreso' LIMIT 1")
+  const { rows: [{ ultimo }] } = await pool.query('SELECT COALESCE(MAX(id_historial), 0) AS ultimo FROM historial_cumplimiento')
+  t.after(() => pool.query('DELETE FROM historial_cumplimiento WHERE viaje_id = $1 AND id_historial > $2', [id_viaje, ultimo]))
+  const report = (text) => pool.query(
+    "INSERT INTO historial_cumplimiento (viaje_id, tipo_evento, descripcion) VALUES ($1, 'Incidencia', $2)",
+    [id_viaje, text],
+  )
+  const openProblems = async () => (await getActiveAdminJourneys()).find(({ id }) => id === id_viaje).problemas
+
+  assert.equal(await resolveJourneyIncidents(id_viaje), false)
+  await report('Primera')
+  assert.deepEqual(await openProblems(), ['Primera'])
+  assert.equal(await resolveJourneyIncidents(id_viaje), true)
+  assert.deepEqual(await openProblems(), [])
+  await report('Segunda')
+  assert.deepEqual(await openProblems(), ['Segunda'])
+})

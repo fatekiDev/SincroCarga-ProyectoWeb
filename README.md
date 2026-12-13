@@ -51,7 +51,7 @@ Proyecto Web Integrador · Tecnologías Web y Móviles (6° semestre) · Ingenie
 |---|---|
 | Frontend | React 19, Vite, React Router 7, Leaflet / react-leaflet, jsPDF, lucide-react, oxlint |
 | Backend | Node.js (ES Modules), Express 5, cookie-parser, cors, express-rate-limit, bcryptjs, dotenv, `pg` (pool) |
-| Base de datos | PostgreSQL 16, esquema `bd_grupo2_sincrochiloe`, migraciones 001 a 006 |
+| Base de datos | PostgreSQL 16, esquema `bd_grupo2_sincrochiloe`, migraciones 001 a 007 |
 | Despliegue | Vercel (frontend), Render (backend), Neon (PostgreSQL) |
 | Calidad | `node:test` (15 pruebas), GitHub Actions (integración continua y verificación de producción) |
 
@@ -118,6 +118,7 @@ Diagrama completo del ciclo de una petición (`POST /api/publicaciones`): [`docs
 | `004_admin_verification.sql` | Rol admin y estado de verificación del transportista |
 | `005_hardening_constraints.sql` | `ON DELETE RESTRICT` explícito, 14 `NOT NULL` y 8 `CHECK` |
 | `006_postulacion_retirada.sql` | Admite el estado `Retirada` en `postulacion` |
+| `007_incidencia_resuelta.sql` | Admite el evento `Incidencia resuelta` en `historial_cumplimiento` |
 
 ---
 
@@ -222,7 +223,7 @@ Requisitos: Node.js 20 o superior y PostgreSQL.
 
 1. Crear la base `bd_grupo2_sincrochiloe` y cargar `databases/bd_grupo2_sincrochiloe.sql` (pgAdmin o `psql`).
 2. Backend: `cd backend`, copiar `.env.example` a `.env`, completar `PGUSER` y `PGPASSWORD` locales y ejecutar `npm install`.
-3. Aplicar migraciones: `npm run db:migrate` (001 a 006, idempotentes).
+3. Aplicar migraciones: `npm run db:migrate` (001 a 007, idempotentes).
 4. Crear el administrador (opcional): definir `ADMIN_EMAIL`, `ADMIN_NAME` y `ADMIN_PASSWORD` solo en el entorno de la terminal y ejecutar `npm run admin:create`. Ingreso en `/admin/login`.
 5. Levantar la API: `npm run dev` (puerto 3000) y comprobar `http://localhost:3000/api/health/db`.
 6. Frontend, en otra terminal: `cd frontend`, `npm install`, `npm run dev` (puerto 5173; Vite reenvía `/api` al backend).

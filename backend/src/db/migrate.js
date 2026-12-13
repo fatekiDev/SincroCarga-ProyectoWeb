@@ -10,6 +10,7 @@ const migrations = [
   new URL('../../../databases/migrations/004_admin_verification.sql', import.meta.url),
   new URL('../../../databases/migrations/005_hardening_constraints.sql', import.meta.url),
   new URL('../../../databases/migrations/006_postulacion_retirada.sql', import.meta.url),
+  new URL('../../../databases/migrations/007_incidencia_resuelta.sql', import.meta.url),
 ]
 
 try {

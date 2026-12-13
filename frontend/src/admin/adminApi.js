@@ -51,3 +51,7 @@ export function getReportes(period = '30d') {
 export function getFletesActivos() {
   return adminRequest('/fletes-activos')
 }
+
+export function resolverProblemas(viajeId) {
+  return adminRequest(`/fletes-activos/${encodeURIComponent(viajeId)}/resolver-problemas`, { method: 'POST' }, { successMessage: 'Problema marcado como resuelto.' })
+}

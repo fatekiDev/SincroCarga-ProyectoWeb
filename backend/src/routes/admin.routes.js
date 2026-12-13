@@ -6,6 +6,7 @@ import {
   listVerificationRequests,
   rejectVerification,
   reports,
+  resolveIncidents,
   summary,
   updateCarrier,
   verificationDetails,
@@ -23,6 +24,7 @@ router.put('/solicitudes/:id/rechazar', rejectVerification)
 router.get('/transportistas', carriers)
 router.patch('/transportistas/:id', updateCarrier)
 router.get('/fletes-activos', activeJourneys)
+router.post('/fletes-activos/:id/resolver-problemas', resolveIncidents)
 router.get('/reportes', reports)
 
 export default router

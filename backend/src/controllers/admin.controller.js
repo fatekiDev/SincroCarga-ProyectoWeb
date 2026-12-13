@@ -8,6 +8,7 @@ import {
   reviewCarrier,
   updateAdminCarrier,
 } from '../models/admin.model.js'
+import { resolveJourneyIncidents } from '../models/seguimiento.model.js'
 
 const CARRIER_STATUSES = new Set(['Verificado', 'Pendiente', 'Rechazado', 'Suspendido'])
 const UPDATABLE_CARRIER_STATUSES = new Set(['Verificado', 'Pendiente', 'Suspendido'])
@@ -24,6 +25,14 @@ export async function summary(_req, res) {
 
 export async function activeJourneys(_req, res) {
   res.json({ data: await getActiveAdminJourneys() })
+}
+
+export async function resolveIncidents(req, res) {
+  const id = parseId(req.params.id)
+  if (!id) return res.status(400).json({ error: 'El identificador de viaje no es válido.' })
+  const resolved = await resolveJourneyIncidents(id)
+  if (!resolved) return res.status(409).json({ error: 'Este viaje no tiene problemas pendientes de resolver.' })
+  res.json({ data: { id } })
 }
 
 export async function listVerificationRequests(_req, res) {

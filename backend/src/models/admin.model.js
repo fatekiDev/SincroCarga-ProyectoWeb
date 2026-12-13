@@ -1,4 +1,5 @@
 import { pool } from '../db/pool.js'
+import { OPEN_INCIDENT_CONDITION } from './seguimiento.model.js'
 
 const CARRIER_SELECT = `
   SELECT t.id_transportista,
@@ -150,7 +151,13 @@ export async function getActiveAdminJourneys() {
       c.descripcion AS carga,
       ch.nombre_completo AS chofer,
       t.razon_social AS transportista,
-      ca.patente
+      ca.patente,
+      ARRAY(
+        SELECT issue.descripcion::text
+        FROM historial_cumplimiento AS issue
+        WHERE ${OPEN_INCIDENT_CONDITION}
+        ORDER BY issue.id_historial
+      ) AS problemas
     FROM viaje AS v
     INNER JOIN match AS m ON m.id_match = v.match_id
     INNER JOIN postulacion AS po ON po.id_postulacion = m.postulacion_id
@@ -173,6 +180,7 @@ export async function getActiveAdminJourneys() {
     chofer: row.chofer,
     transportista: row.transportista,
     patente: row.patente,
+    problemas: row.problemas,
   }))
 }
 

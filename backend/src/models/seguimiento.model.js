@@ -1,5 +1,18 @@
 import { pool } from '../db/pool.js'
 
+// Una incidencia sigue abierta mientras no haya una resolución posterior en el mismo viaje.
+export const OPEN_INCIDENT_CONDITION = `
+  issue.viaje_id = v.id_viaje
+  AND issue.tipo_evento = 'Incidencia'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM historial_cumplimiento AS resolution
+    WHERE resolution.viaje_id = issue.viaje_id
+      AND resolution.tipo_evento = 'Incidencia resuelta'
+      AND resolution.id_historial > issue.id_historial
+  )
+`
+
 export async function findActiveJourneyForClient(clienteId, viajeId = null) {
   const { rows } = await pool.query(`
     SELECT
@@ -82,6 +95,24 @@ export async function addJourneyIncident(viajeId, clienteId, description) {
   return rows[0] ?? null
 }
 
+export async function resolveJourneyIncidents(viajeId) {
+  const { rows } = await pool.query(`
+    INSERT INTO historial_cumplimiento (viaje_id, tipo_evento, descripcion)
+    SELECT v.id_viaje, 'Incidencia resuelta', 'Soporte marcó el problema como resuelto'
+    FROM viaje AS v
+    WHERE v.id_viaje = $1
+      AND v.estado = 'En Progreso'
+      AND EXISTS (
+        SELECT 1
+        FROM historial_cumplimiento AS issue
+        WHERE ${OPEN_INCIDENT_CONDITION}
+      )
+    RETURNING id_historial
+  `, [viajeId])
+
+  return rows.length > 0
+}
+
 async function selectJourneyReview(client, clienteId, viajeId = null) {
   const { rows } = await client.query(`
     SELECT
@@ -120,7 +151,7 @@ async function selectJourneyReview(client, clienteId, viajeId = null) {
       EXISTS (
         SELECT 1
         FROM historial_cumplimiento AS issue
-        WHERE issue.viaje_id = v.id_viaje AND issue.tipo_evento = 'Incidencia'
+        WHERE ${OPEN_INCIDENT_CONDITION}
       ) AS tiene_incidencia
     FROM viaje AS v
     INNER JOIN match AS m ON m.id_match = v.match_id
@@ -166,7 +197,7 @@ export async function confirmJourneyReceipt(viajeId, clienteId) {
         EXISTS (
           SELECT 1
           FROM historial_cumplimiento AS issue
-          WHERE issue.viaje_id = v.id_viaje AND issue.tipo_evento = 'Incidencia'
+          WHERE ${OPEN_INCIDENT_CONDITION}
         ) AS tiene_incidencia
       FROM viaje AS v
       INNER JOIN match AS m ON m.id_match = v.match_id
