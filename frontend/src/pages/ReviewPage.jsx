@@ -441,7 +441,7 @@ export default function ReviewPage({ session, onLogout }) {
               <button type="button" className="review-dialog__close" onClick={() => setShowReceiptDialog(false)} aria-label="Cerrar confirmación"><X size={18} /></button>
             </div>
             <p className="review-dialog__amount">
-              Se autorizará liberar <strong>{CURRENCY_FORMAT.format(receiptAmount)}</strong> a <strong>{driver.nombre}</strong>.
+              Se autorizará liberar <strong>{CURRENCY_FORMAT.format(Number(journey.pago?.tarifaBase ?? journey.tarifaFinal))}</strong> a <strong>{driver.nombre}</strong>.
             </p>
             <p className="review-dialog__notice">
               La confirmación quedará registrada en el viaje. La transferencia real no se procesa porque todavía no hay una pasarela de pago conectada.
