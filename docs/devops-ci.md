@@ -59,7 +59,7 @@ Checklist de configuración (tomada de los README del proyecto):
 | Render | `FRONTEND_ORIGINS` | origen exacto de Vercel, sin `/` final |
 | Vercel (frontend) | *(archivo `frontend/vercel.json`)* | reescribe todas las rutas a `index.html`; sin él, recargar `/login` o `/publish` devuelve 404 (el router usa `BrowserRouter`) |
 | Vercel (frontend) | `VITE_API_URL` | origen público del backend en Render, sin `/api` ni `/` final |
-| Neon | migraciones | ejecutar `004_unique_rut.sql`, `004_admin_verification.sql`, `005_hardening_constraints.sql`, `006_postulacion_retirada.sql` y **`007_incidencia_resuelta.sql`** en el SQL Editor (Render no ejecuta `db:migrate`) |
+| Neon | migraciones | ejecutar `004_unique_rut.sql`, `004_admin_verification.sql`, `005_hardening_constraints.sql`, `006_postulacion_retirada.sql`, `007_incidencia_resuelta.sql` y **`008_tarifas_faltantes.sql`** en el SQL Editor (Render no ejecuta `db:migrate`) |
 
 Errores típicos que detecta el smoke test: `database: unavailable` (`DATABASE_URL` mal), `403 Origen no permitido` (falta el dominio en `FRONTEND_ORIGINS`), `catalogos` vacío o 500 (esquema/migraciones no aplicados en Neon).
 

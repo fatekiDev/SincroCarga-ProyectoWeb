@@ -148,3 +148,40 @@ test('resolver una incidencia desbloquea el viaje, y una nueva lo vuelve a bloqu
   await report('Segunda')
   assert.deepEqual(await openProblems(), ['Segunda'])
 })
+
+test('todas las rutas tienen tarifa vigente para cada tipo de carga', { skip }, async () => {
+  const { rows } = await pool.query(`
+    SELECT r.origen, r.destino, tc.nombre
+    FROM ruta r CROSS JOIN tipo_carga tc
+    WHERE NOT EXISTS (
+      SELECT 1 FROM tarifa_referencial t
+      WHERE t.ruta_id = r.id_ruta AND t.tipo_carga_id = tc.id_tipo_carga
+        AND t.fecha_vigencia_desde <= CURRENT_DATE
+        AND (t.fecha_vigencia_hasta IS NULL OR t.fecha_vigencia_hasta >= CURRENT_DATE))`)
+  assert.deepEqual(rows, [])
+})
+
+test('el reporte incluye los pagos retenidos y los viajes completados hoy', { skip }, async (t) => {
+  const { getAdminReport } = await import('../src/models/admin.model.js')
+  const before = await getAdminReport('30d')
+  const { rows: [done] } = await pool.query(
+    "SELECT id_viaje, fecha_inicio::text, fecha_fin::text FROM viaje WHERE estado = 'Completado' ORDER BY fecha_fin DESC LIMIT 1")
+  t.after(() => pool.query('UPDATE viaje SET fecha_inicio = $2, fecha_fin = $3 WHERE id_viaje = $1',
+    [done.id_viaje, done.fecha_inicio, done.fecha_fin]))
+  await pool.query("UPDATE viaje SET fecha_inicio = NOW() - INTERVAL '1 hour', fecha_fin = NOW() WHERE id_viaje = $1", [done.id_viaje])
+  const { rows: [held] } = await pool.query(`
+    INSERT INTO pago (viaje_id, cliente_id, tarifa_propuesta, comision_porcentaje,
+      comision, iva_porcentaje, iva, total_cliente, estado, fecha_retenido)
+    SELECT v.id_viaje, c.cliente_id, 1000, 10, 100, 19, 19, 1119, 'Retenido', NOW()
+    FROM viaje v JOIN match m ON m.id_match = v.match_id
+    JOIN postulacion po ON po.id_postulacion = m.postulacion_id
+    JOIN publicacion_carga pc ON pc.id_publicacion = po.publicacion_id
+    JOIN carga c ON c.id_carga = pc.carga_id
+    WHERE v.estado = 'En Progreso' AND NOT EXISTS (SELECT 1 FROM pago WHERE viaje_id = v.id_viaje)
+    LIMIT 1 RETURNING id_pago`)
+  t.after(() => pool.query('DELETE FROM pago WHERE id_pago = $1', [held.id_pago]))
+
+  const report = await getAdminReport('30d')
+  assert.equal(report.pagosRetenidos, before.pagosRetenidos + 1119)
+  assert.equal(report.fletesPorSemana.at(-1).cantidad, 1)
+})
