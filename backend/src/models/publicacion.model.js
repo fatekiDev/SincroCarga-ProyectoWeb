@@ -100,6 +100,7 @@ export async function findAvailablePublications() {
     INNER JOIN ruta AS r ON r.id_ruta = pc.ruta_id
     INNER JOIN tipo_carga AS tc ON tc.id_tipo_carga = c.tipo_carga_id
     WHERE pc.estado = $1
+      AND pc.fecha_limite_postulacion >= CURRENT_DATE
     ORDER BY pc.fecha_publicacion DESC, pc.id_publicacion DESC
   `, ['Disponible'])
 
