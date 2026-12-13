@@ -77,3 +77,14 @@ test('no se puede borrar un viaje que ya tiene pago', { skip }, async () => {
     await expectSqlState(client, 'DELETE FROM viaje WHERE id_viaje = $1', [id_viaje], '23503')
   })
 })
+
+test('el listado público omite las cargas con plazo vencido', { skip }, async () => {
+  const { findAvailablePublications } = await import('../src/models/publicacion.model.js')
+  const { rows } = await pool.query(`
+    SELECT id_publicacion FROM publicacion_carga
+    WHERE estado = 'Disponible' AND fecha_limite_postulacion < CURRENT_DATE
+  `)
+  assert.ok(rows.length > 0, 'los datos de ejemplo deben incluir cargas vencidas')
+  const listed = new Set((await findAvailablePublications()).map(({ id }) => id))
+  assert.ok(rows.every((row) => !listed.has(row.id_publicacion)))
+})
