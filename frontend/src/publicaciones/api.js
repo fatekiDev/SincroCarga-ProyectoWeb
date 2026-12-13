@@ -43,3 +43,11 @@ export function updatePublication(id, publication) {
 export function cancelPublication(id) {
   return publicationRequest(`/${id}/cancelar`, { method: 'POST' }, { successMessage: 'Publicación cancelada correctamente.' })
 }
+
+export function getPublicationApplications(id, options = {}) {
+  return publicationRequest(`/${id}/postulaciones`, options)
+}
+
+export function acceptApplication(publicationId, applicationId) {
+  return publicationRequest(`/${publicationId}/postulaciones/${applicationId}/aceptar`, { method: 'PUT' }, { successMessage: 'Postulación aceptada. Ya puedes pagar el viaje.' })
+}

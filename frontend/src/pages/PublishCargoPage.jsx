@@ -12,12 +12,14 @@ import {
   Plus,
   Route,
   Thermometer,
+  Users,
   X,
 } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Button from '../components/button'
 import Card from '../components/Card'
+import PublicationApplications from '../components/PublicationApplications'
 import {
   cancelPublication,
   createPublication,
@@ -125,6 +127,7 @@ export default function PublishCargoPage({ session, onLogout }) {
   const [publicationStatus, setPublicationStatus] = useState('loading')
   const [publicationError, setPublicationError] = useState('')
   const [cancelConfirmId, setCancelConfirmId] = useState(null)
+  const [applicationsOpenId, setApplicationsOpenId] = useState(null)
   const [busyPublicationId, setBusyPublicationId] = useState(null)
   const selectedType = catalogs.tiposCarga.find((type) => String(type.id) === form.tipoCargaId)
   const selectedRoute = catalogs.rutas.find((route) => String(route.id) === form.rutaId)
@@ -752,6 +755,13 @@ export default function PublishCargoPage({ session, onLogout }) {
                         </>
                       ) : (
                         <>
+                          <Button
+                            type="button"
+                            aria-expanded={applicationsOpenId === publication.id}
+                            onClick={() => setApplicationsOpenId((openId) => (openId === publication.id ? null : publication.id))}
+                          >
+                            <Users size={15} /> {applicationsOpenId === publication.id ? 'Ocultar postulaciones' : 'Ver postulaciones'}
+                          </Button>
                           <Button type="button" variant="secondary" onClick={() => startEdit(publication)}>
                             <Pencil size={15} /> Editar
                           </Button>
@@ -761,6 +771,9 @@ export default function PublishCargoPage({ session, onLogout }) {
                         </>
                       )}
                     </div>
+                  )}
+                  {publication.estado === 'Disponible' && applicationsOpenId === publication.id && (
+                    <PublicationApplications publicationId={publication.id} />
                   )}
                 </Card>
               ))}
