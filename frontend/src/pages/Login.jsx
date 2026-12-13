@@ -27,7 +27,7 @@ const ArrowIcon = () => (
 );
 
 export default function Login({ onAuthenticated, session, isAdminLogin = false }) {
-  const needsAccount = useLocation().state?.needsAccount;
+  const from = useLocation().state?.from;
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [requestError, setRequestError] = useState("");
@@ -100,11 +100,12 @@ export default function Login({ onAuthenticated, session, isAdminLogin = false }
 
       <main className="auth-card">
         <h1 className="auth-title">
-          {isAdminLogin ? 'Acceso administrativo' : 'Bienvenido de nuevo a SincroCarga'}
+          {isAdminLogin ? 'Acceso administrativo' : from ? 'Inicia sesión o crea tu cuenta' : 'Bienvenido de nuevo a SincroCarga'}
         </h1>
-        {!isAdminLogin && needsAccount && (
+        {!isAdminLogin && from && (
           <p className="auth-notice">
-            Para continuar, inicia sesión o <Link to="/registro">crea una cuenta</Link>.
+            {from === '/publicar' ? 'Para publicar necesitas una cuenta. ' : 'Para continuar necesitas una cuenta. '}
+            <Link to={from === '/publicar' ? '/registro?perfil=cliente' : '/registro'}>Crear cuenta</Link>
           </p>
         )}
         {isAdminLogin && <p className="auth-help">Ingresa con la cuenta de administración autorizada.</p>}

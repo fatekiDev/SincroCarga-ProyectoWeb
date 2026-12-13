@@ -3,12 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import heroBg from '../assets/hero-bg.jpg'
 import './Presentacion.css'
 
-const STEPS = [
-  { title: 'Publica', text: 'Indica qué envías y la ruta.' },
-  { title: 'Elige', text: 'Acepta al transportista que prefieras.' },
-  { title: 'Sigue', text: 'Acompaña el viaje hasta la entrega.' },
-]
-
 function Presentacion() {
   const navigate = useNavigate()
 
@@ -40,18 +34,10 @@ function Presentacion() {
             </div>
             <div className="hero__cta-card">
               <p>¿Eres camionero?</p>
-              <Button fullWidth variant="primary" onClick={() => navigate('/registro?perfil=camionero')}>Registrarme</Button>
+              <Button fullWidth variant="secondary" onClick={() => navigate('/registro?perfil=camionero')}>Registrarme</Button>
             </div>
           </div>
 
-          <ol className="hero__steps" aria-label="Cómo enviar una carga">
-            {STEPS.map((step) => (
-              <li key={step.title}>
-                <p className="hero__step-title">{step.title}</p>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
         </div>
         <p className="hero__note">
           Versión de demostración: los pagos son simulados y no se transfiere dinero.

@@ -81,3 +81,7 @@
     gap: 24px;
   }
 }
+
+.site-footer :focus-visible {
+  outline-color: #82aaff;
+}

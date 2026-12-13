@@ -19,49 +19,85 @@
   font-size: 0.9375rem;
   color: var(--sc-text-secondary);
   margin: 0 0 28px;
-}
-
-.how__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  text-align: left;
-}
-
-.how__card {
-  background: var(--sc-header-bg);
-  border-radius: var(--sc-radius-md);
-  padding: 20px;
-}
-
-.how__card h3 {
-  font-size: var(--sc-fs-h3);
-  font-weight: 600;
-  color: var(--sc-title);
-  margin: 0 0 14px;
   text-wrap: balance;
 }
 
-.how__field {
-  background: var(--sc-card-bg);
-  border-radius: var(--sc-radius-sm);
-  padding: 8px 12px;
-  margin: 0 0 8px;
+.how__steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  list-style: none;
+  counter-reset: paso;
+  margin: 0 0 32px;
+  padding: 0;
+  text-align: left;
 }
 
-.how__field dt {
+.how__steps li {
+  counter-increment: paso;
+}
+
+.how__steps h3 {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--sc-title);
+}
+
+.how__steps h3::before {
+  content: counter(paso) '. ';
+  color: var(--sc-primary);
+}
+
+.how__steps p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--sc-text-secondary);
+  text-wrap: pretty;
+}
+
+.how__example {
+  background: var(--sc-header-bg);
+  border-radius: var(--sc-radius-md);
+  padding: 20px;
+  text-align: left;
+}
+
+.how__example h3 {
+  margin: 0 0 12px;
+  font-size: var(--sc-fs-h3);
+  font-weight: 600;
+  color: var(--sc-title);
+}
+
+.how__example dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+}
+
+.how__example dt {
   font-size: 0.8125rem;
   color: var(--sc-text-secondary);
 }
 
-.how__field dd {
-  font-size: 0.9375rem;
-  color: var(--sc-title);
+.how__example dd {
   margin: 0;
+  font-weight: 600;
+  color: var(--sc-title);
 }
 
-@media (max-width: 720px) {
-  .how__grid {
+@media (max-width: 860px) {
+  .how__steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .how__steps,
+  .how__example dl {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
 }
