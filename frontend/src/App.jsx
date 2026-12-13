@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Header from './components/header'
 import InfoContacto from './components/InfoContacto'
 import MainPage from './pages/MainPage'
@@ -85,7 +85,7 @@ function AppRoutes({ session, authStatus, onAuthenticated, onLogout }) {
     <RequestFeedback />
     {authStatus === 'error' && (
       <p className="auth-session-error" role="alert">
-        No se pudo comprobar tu sesión. Verifica que el backend esté funcionando y recarga la página.
+        No pudimos conectar con SincroCarga. Recarga la página en unos segundos.
       </p>
     )}
     <Routes>
@@ -232,9 +232,10 @@ function AppRoutes({ session, authStatus, onAuthenticated, onLogout }) {
 }
 
 function ProtectedRoute({ session, authStatus, role, redirectPath, children, requireVerifiedCarrier = false }) {
+  const { pathname } = useLocation()
   if (authStatus === 'loading') return <p role="status">Verificando sesión…</p>
-  if (authStatus === 'error') return <p role="alert">No se puede verificar la sesión porque el backend no responde.</p>
-  if (!session) return <Navigate to={redirectPath} replace state={{ needsAccount: true }} />
+  if (authStatus === 'error') return <p className="container" role="alert">Esta página no está disponible por ahora.</p>
+  if (!session) return <Navigate to={redirectPath} replace state={{ from: pathname }} />
   if (role && session.role !== role) return <Navigate to={getHomePath(session)} replace />
   if (
     requireVerifiedCarrier

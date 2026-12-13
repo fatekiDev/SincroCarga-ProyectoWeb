@@ -71,3 +71,7 @@
 .footer__link:hover {
   color: var(--sc-text-on-dark);
 }
+
+.footer :focus-visible {
+  outline-color: #82aaff;
+}

@@ -9,7 +9,7 @@ const ITEMS = [
   },
   {
     title: 'Pago retenido',
-    text: 'El flujo de pago es demostrativo; no se realizan transferencias reales.',
+    text: 'Tu pago queda retenido y se libera cuando confirmas la recepción. En esta demo el pago es simulado.',
     icon: ShieldCheck,
   },
   {
