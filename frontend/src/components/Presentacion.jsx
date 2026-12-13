@@ -1,8 +1,13 @@
 import Button from './button'
-import StatCard from './statcard'
 import { useNavigate } from 'react-router-dom'
 import heroBg from '../assets/hero-bg.jpg'
 import './Presentacion.css'
+
+const STEPS = [
+  { title: 'Publica', text: 'Indica qué envías y la ruta.' },
+  { title: 'Elige', text: 'Acepta al transportista que prefieras.' },
+  { title: 'Sigue', text: 'Acompaña el viaje hasta la entrega.' },
+]
 
 function Presentacion() {
   const navigate = useNavigate()
@@ -18,13 +23,12 @@ function Presentacion() {
 
       <div className="container hero__content">
         <div className="hero__intro">
-          <h1 id="hero-title">SincroCarga, ¿quiénes somos?</h1>
+          <h1 id="hero-title">Tu carga viaja en camiones que ya van a Chiloé</h1>
           <p className="hero__subtitle">
             La plataforma que conecta espacio disponible con carga real en Chiloé.
           </p>
           <p className="hero__paragraph">
-            Publicamos disponibilidad, registramos carga y encontramos coincidencias
-            por ruta, techo y compatibilidad de camión, con un flujo de pago demostrativo.
+            Publica lo que necesitas enviar y recibe postulaciones de transportistas verificados.
           </p>
         </div>
 
@@ -36,18 +40,21 @@ function Presentacion() {
             </div>
             <div className="hero__cta-card">
               <p>¿Eres camionero?</p>
-              <Button fullWidth variant="primary" onClick={() => navigate('/registro')}>Registrarme</Button>
+              <Button fullWidth variant="primary" onClick={() => navigate('/registro?perfil=camionero')}>Registrarme</Button>
             </div>
           </div>
 
-          <ul className="hero__stats" aria-label="Resultados de la plataforma">
-            <StatCard value="≈ 3" label="cargas de referencia" />
-            <StatCard value="Demo" label="pago protegido" />
-            <StatCard value="≈ 2 h" label="tiempo promedio estimado" />
-          </ul>
+          <ol className="hero__steps" aria-label="Cómo enviar una carga">
+            {STEPS.map((step) => (
+              <li key={step.title}>
+                <p className="hero__step-title">{step.title}</p>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-        <p className="hero__stats-note">
-          Estimaciones referenciales para esta demostración, no métricas operativas en tiempo real. El pago no representa una transferencia ni un monto retenido.
+        <p className="hero__note">
+          Versión de demostración: los pagos son simulados y no se transfiere dinero.
         </p>
       </div>
     </section>

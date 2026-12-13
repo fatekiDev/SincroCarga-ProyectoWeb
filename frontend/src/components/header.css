@@ -86,11 +86,11 @@
   display: none;
   flex-direction: column;
   justify-content: space-between;
-  width: 26px;
-  height: 18px;
+  width: 44px;
+  height: 44px;
   background: none;
   border: none;
-  padding: 0;
+  padding: 13px 9px;
 }
 
 .site-header__toggle span {
@@ -108,10 +108,15 @@
     right: 0;
     flex-direction: column;
     background: var(--sc-header-bg);
-    padding: 16px 24px;
-    gap: 14px;
+    padding: 8px 24px;
+    gap: 0;
     display: none;
     border-bottom: 1px solid var(--sc-border);
+  }
+
+  .site-header__nav a {
+    padding: 12px 0;
+    font-size: 0.9375rem;
   }
 
   .site-header__nav--open {

@@ -234,7 +234,7 @@ function AppRoutes({ session, authStatus, onAuthenticated, onLogout }) {
 function ProtectedRoute({ session, authStatus, role, redirectPath, children, requireVerifiedCarrier = false }) {
   if (authStatus === 'loading') return <p role="status">Verificando sesión…</p>
   if (authStatus === 'error') return <p role="alert">No se puede verificar la sesión porque el backend no responde.</p>
-  if (!session) return <Navigate to={redirectPath} replace />
+  if (!session) return <Navigate to={redirectPath} replace state={{ needsAccount: true }} />
   if (role && session.role !== role) return <Navigate to={getHomePath(session)} replace />
   if (
     requireVerifiedCarrier
@@ -250,7 +250,7 @@ function LandingPage({ session, onLogout }) {
     <>
       <Header session={session} onLogout={onLogout} />
       <main>
-        <MainPage />
+        <MainPage session={session} />
       </main>
       <InfoContacto session={session} />
     </>

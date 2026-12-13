@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { authRequest } from "../auth/api";
 import { getHomePath } from "../auth/session";
 import logo from "../assets/logoprincipal.svg";
@@ -27,6 +27,7 @@ const ArrowIcon = () => (
 );
 
 export default function Login({ onAuthenticated, session, isAdminLogin = false }) {
+  const needsAccount = useLocation().state?.needsAccount;
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [requestError, setRequestError] = useState("");
@@ -101,6 +102,11 @@ export default function Login({ onAuthenticated, session, isAdminLogin = false }
         <h1 className="auth-title">
           {isAdminLogin ? 'Acceso administrativo' : 'Bienvenido de nuevo a SincroCarga'}
         </h1>
+        {!isAdminLogin && needsAccount && (
+          <p className="auth-notice">
+            Para continuar, inicia sesión o <Link to="/registro">crea una cuenta</Link>.
+          </p>
+        )}
         {isAdminLogin && <p className="auth-help">Ingresa con la cuenta de administración autorizada.</p>}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>

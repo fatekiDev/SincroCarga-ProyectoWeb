@@ -28,19 +28,10 @@ function InfoContacto({ session }) {
           </address>
         </section>
 
-        <nav aria-labelledby="footer-social">
-          <h3 id="footer-social">Redes sociales</h3>
-          <ul className="site-footer__list">
-            <li><a href="#" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-            <li><a href="#" target="_blank" rel="noopener noreferrer">Facebook</a></li>
-            <li><a href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
-          </ul>
-        </nav>
-
         <nav aria-labelledby="footer-links">
           <h3 id="footer-links">Enlaces</h3>
           <ul className="site-footer__list">
-            <li><a href="#top">Publicar espacio</a></li>
+            <li><Link to="/publicar">Publicar</Link></li>
             <li><a href="#matching">Cómo funciona</a></li>
             <li><a href="#pagos">Pagos seguros</a></li>
           </ul>
