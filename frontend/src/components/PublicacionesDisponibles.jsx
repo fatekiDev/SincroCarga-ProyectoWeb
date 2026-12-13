@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getAvailablePublications } from '../publicaciones/api'
+import './button.css'
 import './PublicacionesDisponibles.css'
 
 const CURRENCY_FORMAT = new Intl.NumberFormat('es-CL', {
@@ -22,7 +24,7 @@ function formatNumber(value, formatter) {
   return Number.isFinite(number) ? formatter.format(number) : '—'
 }
 
-export default function PublicacionesDisponibles() {
+export default function PublicacionesDisponibles({ session }) {
   const [publications, setPublications] = useState([])
   const [status, setStatus] = useState('loading')
   const [retryCount, setRetryCount] = useState(0)
@@ -59,7 +61,7 @@ export default function PublicacionesDisponibles() {
       <div className="container available-loads__inner">
         <h2 id="available-loads-title">Cargas disponibles</h2>
         <p className="available-loads__subtitle">
-          Publicaciones activas obtenidas desde la plataforma.
+          Envíos que buscan transportista en este momento.
         </p>
 
         {status === 'loading' && (
@@ -70,7 +72,7 @@ export default function PublicacionesDisponibles() {
 
         {status === 'error' && (
           <div className="available-loads__message available-loads__message--error" role="alert">
-            <p>No pudimos cargar las publicaciones. Comprueba que el backend esté disponible.</p>
+            <p>No pudimos cargar los envíos disponibles. Inténtalo de nuevo en unos momentos.</p>
             <button type="button" onClick={() => setRetryCount((count) => count + 1)}>
               Reintentar
             </button>
@@ -78,9 +80,12 @@ export default function PublicacionesDisponibles() {
         )}
 
         {status === 'success' && publications.length === 0 && (
-          <p className="available-loads__message">
-            No hay cargas disponibles por el momento.
-          </p>
+          <div className="available-loads__message">
+            <p>No hay cargas disponibles por el momento.</p>
+            {(!session || session.role === 'cliente') && (
+              <Link to="/publicar" className="btn btn--primary">Publicar carga</Link>
+            )}
+          </div>
         )}
 
         {status === 'success' && publications.length > 0 && (
@@ -111,6 +116,15 @@ export default function PublicacionesDisponibles() {
                 <p className="available-load__deadline">
                   Postulaciones hasta {formatDate(publication.fechaLimitePostulacion)}
                 </p>
+                {(!session || session.role === 'camionero') && (
+                  <Link
+                    to="/matching"
+                    className="btn btn--secondary available-load__apply"
+                    aria-label={`Postular a ${publication.descripcion}`}
+                  >
+                    Postular
+                  </Link>
+                )}
               </article>
             ))}
           </div>

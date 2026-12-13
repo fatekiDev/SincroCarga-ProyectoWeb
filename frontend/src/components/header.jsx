@@ -21,12 +21,13 @@ function Header({ session, onLogout }) {
         </Link>
 
         <nav
+          id="site-header-nav"
           className={`site-header__nav ${menuOpen ? 'site-header__nav--open' : ''}`}
           aria-label="Navegación principal"
         >
-          <a href="#top">Publicar</a>
-          <a href="#matching">Matching</a>
-          <a href="#pagos">Pagos seguros</a>
+          <Link to="/publicar">Publicar</Link>
+          <a href="#matching" onClick={() => setMenuOpen(false)}>Cómo funciona</a>
+          <a href="#pagos" onClick={() => setMenuOpen(false)}>Pagos seguros</a>
         </nav>
 
         <div className="site-header__actions">
@@ -40,7 +41,7 @@ function Header({ session, onLogout }) {
             className="site-header__toggle"
             aria-expanded={menuOpen}
             aria-controls="site-header-nav"
-            aria-label="Abrir menú de navegación"
+            aria-label={menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
             onClick={() => setMenuOpen((open) => !open)}
           >
             <span></span>

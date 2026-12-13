@@ -216,6 +216,18 @@
   margin: 18px 0 0;
 }
 
+.auth-notice {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #16324f;
+  margin: -12px 0 24px;
+}
+
+.auth-notice a {
+  color: #2b6cb0;
+  font-weight: 600;
+}
+
 .auth-help {
   text-align: center;
   font-size: 13.5px;

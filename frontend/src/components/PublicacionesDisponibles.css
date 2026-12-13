@@ -13,7 +13,7 @@
 .available-loads__subtitle {
   margin: 0 0 28px;
   color: var(--sc-text-secondary);
-  font-size: 0.8rem;
+  font-size: 0.9375rem;
   text-align: center;
 }
 
@@ -27,7 +27,7 @@
   color: #991b1b;
 }
 
-.available-loads__message--error p {
+.available-loads__message p {
   margin: 0 0 12px;
 }
 
@@ -81,13 +81,13 @@
 .available-load__details dt,
 .available-load__deadline {
   color: var(--sc-text-secondary);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
 }
 
 .available-load__details dd {
   margin-top: 3px;
   color: var(--sc-title);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -100,4 +100,17 @@
 
 .available-load__deadline {
   margin: 0;
+}
+
+.available-loads .btn {
+  display: inline-block;
+  min-height: 44px;
+  padding: 12px 20px;
+  line-height: 20px;
+}
+
+.available-load__apply {
+  width: 100%;
+  margin-top: 16px;
+  text-align: center;
 }

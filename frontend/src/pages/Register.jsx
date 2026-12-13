@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { authRequest } from "../auth/api";
 import { getHomePath } from "../auth/session";
 import logo from "../assets/logoprincipal.svg";
@@ -459,7 +459,9 @@ function RoleForm({ role, initialForm, onBack, onAuthenticated, onDraftChange })
 }
 
 export default function Register({ onAuthenticated, session }) {
-  const [role, setRole] = useState(null); // null | "camionero" | "cliente"
+  const [searchParams] = useSearchParams();
+  // null | "camionero" | "cliente"; la portada enlaza directo con ?perfil=camionero
+  const [role, setRole] = useState(() => (Object.hasOwn(ROLE_CONFIG, searchParams.get("perfil")) ? searchParams.get("perfil") : null));
   const [drafts, setDrafts] = useState({});
 
   return (

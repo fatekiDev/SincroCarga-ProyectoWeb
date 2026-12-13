@@ -1,4 +1,5 @@
 .trust {
+  scroll-margin-top: 68px;
   background: var(--sc-surface-testimonial);
   padding: clamp(36px, 5vw, 64px) 0;
 }
@@ -34,6 +35,7 @@
   color: var(--sc-text-secondary);
   margin: 0;
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 @media (max-width: 720px) {
@@ -43,13 +45,13 @@
   }
 
   .trust__item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    column-gap: 12px;
   }
 
   .trust__icon {
     margin-bottom: 0;
-    flex-shrink: 0;
+    grid-row: span 2;
   }
 }

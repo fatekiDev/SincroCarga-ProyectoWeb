@@ -8,12 +8,12 @@ import SeccionConfianza from '../components/SeccionConfianza'
  * Agrupa Presentacion + ComoFunciona + SeccionConfianza. Header y
  * InfoContacto se renderizan en App.jsx porque son comunes a todas las páginas.
  */
-function MainPage() {
+function MainPage({ session }) {
   return (
     <>
       <Presentacion />
       <ComoFunciona />
-      <PublicacionesDisponibles />
+      <PublicacionesDisponibles session={session} />
       <SeccionConfianza />
     </>
   )
