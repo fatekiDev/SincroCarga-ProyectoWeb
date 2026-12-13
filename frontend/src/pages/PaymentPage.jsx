@@ -119,7 +119,7 @@ export default function PaymentPage({ session, onLogout }) {
         {loadState === 'empty' && (
           <Card className="payment-empty">
             <h1>No hay una postulación aceptada pendiente</h1>
-            <p>Cuando un transportista acepte una de tus cargas, aquí aparecerá la tarifa acordada.</p>
+            <p>Cuando aceptes la postulación de un transportista, aquí aparecerá la tarifa acordada.</p>
             <Button variant="secondary" onClick={() => window.location.assign('/publicar')}>Ir a mis publicaciones</Button>
           </Card>
         )}
