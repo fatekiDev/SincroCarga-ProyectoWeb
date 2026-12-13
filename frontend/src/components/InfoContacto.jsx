@@ -19,15 +19,6 @@ function InfoContacto({ session }) {
           </p>
         </div>
 
-        <section aria-labelledby="footer-contact">
-          <h3 id="footer-contact">Contacto</h3>
-          <address>
-            <p>Castro, Chiloé</p>
-            <p><a href="mailto:contacto@sincrocarga.cl">contacto@sincrocarga.cl</a></p>
-            <p><a href="tel:+56900000000">+56 9 0000 0000</a></p>
-          </address>
-        </section>
-
         <nav aria-labelledby="footer-links">
           <h3 id="footer-links">Enlaces</h3>
           <ul className="site-footer__list">
