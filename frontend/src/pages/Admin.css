@@ -387,6 +387,14 @@
   gap: 5px;
 }
 
+.adm-fletes-problema {
+  min-width: 160px;
+  max-width: 280px;
+  margin: 0 0 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .adm-badge {
   display: inline-flex;
   align-items: center;

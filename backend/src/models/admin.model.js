@@ -1,4 +1,5 @@
 import { pool } from '../db/pool.js'
+import { OPEN_INCIDENT_CONDITION } from './seguimiento.model.js'
 
 const CARRIER_SELECT = `
   SELECT t.id_transportista,
@@ -94,6 +95,9 @@ export async function getCarrierVerification(transportistaId) {
   return rows[0] ?? null
 }
 
+// Saldo retenido hoy: un pago se libera al completarse el viaje, así que no depende del período.
+const HELD_PAYMENTS_TOTAL = "(SELECT COALESCE(SUM(total_cliente), 0)::numeric FROM pago WHERE estado = 'Retenido')"
+
 export async function getAdminSummary() {
   const [counts, pending, activity] = await Promise.all([
     pool.query(`
@@ -101,7 +105,7 @@ export async function getAdminSummary() {
         (SELECT COUNT(*)::int FROM transportista WHERE estado_verificacion = 'Pendiente') AS solicitudes_pendientes,
         (SELECT COUNT(*)::int FROM transportista WHERE estado_verificacion = 'Verificado' AND activo = TRUE) AS camioneros_verificados,
         (SELECT COUNT(*)::int FROM viaje WHERE estado = 'En Progreso') AS fletes_activos,
-        (SELECT COALESCE(SUM(total_cliente), 0)::numeric FROM pago WHERE estado = 'Retenido') AS pagos_retenidos
+        ${HELD_PAYMENTS_TOTAL} AS pagos_retenidos
     `),
     findCarriers(`WHERE t.estado_verificacion = 'Pendiente' ORDER BY t.fecha_registro ASC`),
     pool.query(`
@@ -150,7 +154,13 @@ export async function getActiveAdminJourneys() {
       c.descripcion AS carga,
       ch.nombre_completo AS chofer,
       t.razon_social AS transportista,
-      ca.patente
+      ca.patente,
+      ARRAY(
+        SELECT issue.descripcion::text
+        FROM historial_cumplimiento AS issue
+        WHERE ${OPEN_INCIDENT_CONDITION}
+        ORDER BY issue.id_historial
+      ) AS problemas
     FROM viaje AS v
     INNER JOIN match AS m ON m.id_match = v.match_id
     INNER JOIN postulacion AS po ON po.id_postulacion = m.postulacion_id
@@ -173,6 +183,7 @@ export async function getActiveAdminJourneys() {
     chofer: row.chofer,
     transportista: row.transportista,
     patente: row.patente,
+    problemas: row.problemas,
   }))
 }
 
@@ -369,6 +380,7 @@ export async function getAdminReport(period) {
       ch.nombre_completo, t.razon_social, v.tarifa_final, p.comision, p.estado
     ORDER BY COALESCE(v.fecha_fin, v.fecha_inicio) DESC, v.id_viaje DESC
   `, [period, days ? days * 2 : 0])
+  const { rows: [held] } = await pool.query(`SELECT ${HELD_PAYMENTS_TOTAL} AS total`)
 
   const records = rows.map((row) => ({
     fecha: new Date(row.fecha).toISOString().slice(0, 10),
@@ -399,8 +411,9 @@ export async function getAdminReport(period) {
   const routeCounts = new Map()
   currentRecords.forEach(({ ruta }) => routeCounts.set(ruta, (routeCounts.get(ruta) || 0) + 1))
   const weekly = Array.from({ length: 4 }, (_, index) => {
-    const end = dateStart((3 - index) * 7)
-    const start = dateStart((4 - index) * 7)
+    // El límite superior es excluyente: la última semana termina mañana para incluir hoy.
+    const end = dateStart((3 - index) * 7 - 1)
+    const start = dateStart((4 - index) * 7 - 1)
     return {
       semana: `Sem ${index + 1}`,
       cantidad: currentRecords.filter((record) => {
@@ -414,7 +427,7 @@ export async function getAdminReport(period) {
     periodo: period,
     fletesCompletados: currentRecords.length,
     cambioFletes: days ? currentRecords.length - previousRecords.length : null,
-    pagosRetenidos: sum(currentRecords.filter((record) => record.estadoPago === 'Retenido'), 'tarifa'),
+    pagosRetenidos: Number(held.total),
     comisiones: sum(currentRecords, 'comision'),
     calificacionPromedio: calificacionesCount ? weightedRatingSum / calificacionesCount : 0,
     calificacionesCount,

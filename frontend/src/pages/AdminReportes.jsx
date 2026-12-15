@@ -135,7 +135,7 @@ function AdminReportes({ onLogout, session }) {
             <article className="adm-card">
               <h2 className="adm-card-title">Pagos retenidos</h2>
               <p className="adm-card-value">{currency(report.pagosRetenidos)} <span>CLP</span></p>
-              <p className="adm-muted">A transportistas</p>
+              <p className="adm-muted">Saldo actual, en todos los períodos</p>
             </article>
             <article className="adm-card">
               <h2 className="adm-card-title">Comisión SincroCarga</h2>
